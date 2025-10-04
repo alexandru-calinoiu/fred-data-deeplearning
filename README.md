@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FRED Economic Indicators Dashboard
+
+A Next.js application that displays real-time economic data from the Federal Reserve Economic Data (FRED) system.
+
+## Features
+
+- 📊 Interactive charts displaying:
+  - Consumer Price Index (CPI) - Last 5 years
+  - Unemployment Rate
+  - 10-Year Treasury Bond Yields
+  - 3-Month Treasury Rates
+- 🎨 Clean, responsive UI built with Tailwind CSS
+- 📈 Real-time data from FRED API
+- 🔄 Dynamic data loading with loading states
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ installed
+- A FRED API key (free)
+
+### 1. Get Your FRED API Key
+
+1. Visit [https://fred.stlouisfed.org/](https://fred.stlouisfed.org/)
+2. Click "My Account" → "API Keys"
+3. Request an API key (it's free and instant)
+4. Copy your 32-character API key
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment Variables
+
+Update the `.env.local` file in the root directory with your API key:
+
+```bash
+NEXT_PUBLIC_FRED_API_KEY=your_actual_api_key_here
+```
+
+Replace `your_actual_api_key_here` with your FRED API key from step 1.
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Framework:** Next.js 15
+- **Styling:** Tailwind CSS
+- **Charts:** Recharts
+- **Icons:** Lucide React
+- **Data Source:** FRED API
 
-## Learn More
+## Data Sources
 
-To learn more about Next.js, take a look at the following resources:
+The application fetches data from these FRED series:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `CPIAUCSL` - Consumer Price Index for All Urban Consumers
+- `UNRATE` - Unemployment Rate
+- `DGS10` - 10-Year Treasury Constant Maturity Rate
+- `DGS3MO` - 3-Month Treasury Constant Maturity Rate
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Development
 
-## Deploy on Vercel
+```bash
+# Install dependencies
+npm install
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Run development server
+npm run dev
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Build for production
+npm run build
+
+# Start production server
+npm start
+```
+
+## License
+
+MIT

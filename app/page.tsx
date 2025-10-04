@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { LineChart, Line, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { TrendingUp, TrendingDown, Briefcase, Home as HomeIcon, ShoppingCart, Globe } from 'lucide-react';
+import { fetchCPIData, fetchUnemploymentData, fetch10YearRateData, fetch3MonthRateData } from '@/lib/fredApi';
 
 const menuItems = [
   { id: 'key', label: 'Key Indicators', icon: TrendingUp },
@@ -15,82 +16,43 @@ const menuItems = [
   { id: 'spending', label: 'Consumer Spending', icon: ShoppingCart },
 ];
 
-// CPI - last five years (2019-2024)
-const cpiData = [
-  { date: 'Jan 2019', value: 2.0 },
-  { date: 'Jul 2019', value: 1.8 },
-  { date: 'Jan 2020', value: 2.5 },
-  { date: 'Jul 2020', value: 1.0 },
-  { date: 'Jan 2021', value: 1.4 },
-  { date: 'May 2021', value: 5.0 },
-  { date: 'Sep 2021', value: 5.4 },
-  { date: 'Jan 2022', value: 7.5 },
-  { date: 'May 2022', value: 8.6 },
-  { date: 'Sep 2022', value: 8.2 },
-  { date: 'Jan 2023', value: 6.4 },
-  { date: 'May 2023', value: 4.0 },
-  { date: 'Sep 2023', value: 3.7 },
-  { date: 'Jan 2024', value: 3.1 },
-];
-
-// Unemployment Rate (Q1 2020 - Q1 2024)
-const unemploymentData = [
-  { date: 'Q1 2020', value: 3.8 },
-  { date: 'Q2 2020', value: 13.0 },
-  { date: 'Q3 2020', value: 8.8 },
-  { date: 'Q4 2020', value: 6.8 },
-  { date: 'Q1 2021', value: 6.2 },
-  { date: 'Q2 2021', value: 5.9 },
-  { date: 'Q3 2021', value: 5.1 },
-  { date: 'Q4 2021', value: 4.2 },
-  { date: 'Q1 2022', value: 3.8 },
-  { date: 'Q2 2022', value: 3.6 },
-  { date: 'Q3 2022', value: 3.6 },
-  { date: 'Q4 2022', value: 3.6 },
-  { date: 'Q1 2023', value: 3.5 },
-  { date: 'Q2 2023', value: 3.6 },
-  { date: 'Q3 2023', value: 3.8 },
-  { date: 'Q4 2023', value: 3.7 },
-  { date: 'Q1 2024', value: 3.9 },
-];
-
-// 10-Year Interest Rates
-const interestRate10Year = [
-  { date: 'Jan 2019', value: 2.7 },
-  { date: 'Jul 2019', value: 2.0 },
-  { date: 'Jan 2020', value: 1.5 },
-  { date: 'Jul 2020', value: 0.6 },
-  { date: 'Jan 2021', value: 1.1 },
-  { date: 'Jul 2021', value: 1.3 },
-  { date: 'Jan 2022', value: 1.8 },
-  { date: 'Jul 2022', value: 2.8 },
-  { date: 'Jan 2023', value: 3.5 },
-  { date: 'Jul 2023', value: 3.8 },
-  { date: 'Jan 2024', value: 4.1 },
-  { date: 'Jul 2024', value: 4.2 },
-];
-
-// 3-Month Interest Rates
-const interestRate3Month = [
-  { date: 'Jan 2019', value: 2.4 },
-  { date: 'Jan 2020', value: 1.6 },
-  { date: 'Jan 2021', value: 0.1 },
-  { date: 'Jul 2021', value: 0.05 },
-  { date: 'Jan 2022', value: 0.2 },
-  { date: 'Jul 2022', value: 2.1 },
-  { date: 'Jan 2023', value: 4.5 },
-  { date: 'Jul 2023', value: 5.3 },
-  { date: 'Jan 2024', value: 5.4 },
-  { date: 'Jul 2024', value: 5.2 },
-];
-
 export default function Home() {
   const [activeSection, setActiveSection] = useState('key');
+  const [cpiData, setCpiData] = useState<Array<{ date: string; value: number }>>([]);
+  const [unemploymentData, setUnemploymentData] = useState<Array<{ date: string; value: number }>>([]);
+  const [interestRate10Year, setInterestRate10Year] = useState<Array<{ date: string; value: number }>>([]);
+  const [interestRate3Month, setInterestRate3Month] = useState<Array<{ date: string; value: number }>>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadData() {
+      setLoading(true);
+      try {
+        const [cpi, unemployment, rate10y, rate3m] = await Promise.all([
+          fetchCPIData(),
+          fetchUnemploymentData(),
+          fetch10YearRateData(),
+          fetch3MonthRateData(),
+        ]);
+
+        setCpiData(cpi);
+        setUnemploymentData(unemployment);
+        setInterestRate10Year(rate10y);
+        setInterestRate3Month(rate3m);
+      } catch (error) {
+        console.error('Error loading FRED data:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadData();
+  }, []);
 
   return (
     <div className="flex min-h-screen bg-white">
       {/* Sidebar */}
-      <aside className="w-60 bg-white border-r border-gray-200 flex flex-col">
+      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6 border-b border-gray-200">
           <h1 className="text-2xl font-semibold text-gray-900">FRED Indicators</h1>
           <p className="text-sm text-gray-500 mt-1">Economic Data Dashboard</p>
@@ -110,10 +72,10 @@ export default function Home() {
                     : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
-                <Icon size={20} />
-                <span className="font-medium">{item.label}</span>
+                <Icon size={20} className="flex-shrink-0" />
+                <span className="font-medium text-sm whitespace-nowrap">{item.label}</span>
                 <svg
-                  className="ml-auto"
+                  className="ml-auto flex-shrink-0"
                   width="20"
                   height="20"
                   viewBox="0 0 20 20"
@@ -160,7 +122,14 @@ export default function Home() {
             </p>
           </div>
 
-          {activeSection === 'key' && (
+          {loading ? (
+            <div className="flex items-center justify-center h-96">
+              <div className="text-center">
+                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <p className="mt-4 text-gray-600">Loading FRED data...</p>
+              </div>
+            </div>
+          ) : activeSection === 'key' && (
             <div className="grid gap-6">
               {/* Top Row: CPI & Unemployment */}
               <div className="grid md:grid-cols-2 gap-6">
@@ -222,7 +191,7 @@ export default function Home() {
             </div>
           )}
 
-          {activeSection === 'inflation' && (
+          {!loading && activeSection === 'inflation' && (
             <div className="bg-white rounded-lg shadow p-6">
               <h3 className="text-xl font-semibold mb-4">CPI - last five years</h3>
               <ResponsiveContainer width="100%" height={400}>
@@ -237,7 +206,7 @@ export default function Home() {
             </div>
           )}
 
-          {activeSection === 'employment' && (
+          {!loading && activeSection === 'employment' && (
             <div className="bg-white rounded-lg shadow p-6">
               <h3 className="text-xl font-semibold mb-4">Infra-Annual Labor Statistics: Unemployment Rate Total</h3>
               <ResponsiveContainer width="100%" height={400}>
@@ -252,7 +221,7 @@ export default function Home() {
             </div>
           )}
 
-          {activeSection === 'rates' && (
+          {!loading && activeSection === 'rates' && (
             <div className="grid gap-6">
               <div className="bg-white rounded-lg shadow p-6">
                 <h3 className="text-xl font-semibold mb-4">Interest Rates: Long-Term Government Bond Yields: 10-Year</h3>
@@ -282,7 +251,7 @@ export default function Home() {
             </div>
           )}
 
-          {(activeSection === 'growth' || activeSection === 'exchange' || activeSection === 'housing' || activeSection === 'spending') && (
+          {!loading && (activeSection === 'growth' || activeSection === 'exchange' || activeSection === 'housing' || activeSection === 'spending') && (
             <div className="bg-white rounded-lg shadow p-6">
               <h3 className="text-xl font-semibold mb-4">
                 {menuItems.find(m => m.id === activeSection)?.label} Data
